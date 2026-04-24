@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twilio Generic Pay Connector — Higher Education Institution</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; }
+  header { background: #161b22; border-bottom: 1px solid #30363d; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 1.2rem; font-weight: 600; color: #f0f6fc; }
+  header .badge { background: #1f6feb; color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; font-weight: 600; letter-spacing: 0.05em; }
+  nav { background: #161b22; border-bottom: 1px solid #30363d; display: flex; gap: 0; padding: 0 40px; }
+  nav button { background: none; border: none; color: #8b949e; padding: 14px 20px; cursor: pointer; font-size: 0.9rem; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  nav button:hover { color: #e6edf3; }
+  nav button.active { color: #58a6ff; border-bottom-color: #58a6ff; }
+  .section { display: none; padding: 40px; max-width: 1200px; margin: 0 auto; }
+  .section.active { display: block; }
+  h2 { font-size: 1.5rem; color: #f0f6fc; margin-bottom: 8px; }
+  h3 { font-size: 1.1rem; color: #e6edf3; margin-bottom: 12px; margin-top: 24px; }
+  p { color: #8b949e; line-height: 1.7; margin-bottom: 12px; }
+  .subtitle { color: #8b949e; margin-bottom: 32px; font-size: 0.95rem; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 24px; margin-bottom: 16px; }
+  .card h3 { margin-top: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .tag { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-bottom: 8px; }
+  .tag-green { background: #0d4429; color: #56d364; }
+  .tag-blue { background: #0c2d6b; color: #58a6ff; }
+  .tag-yellow { background: #3d2400; color: #f0b429; }
+  .tag-red { background: #3d0c0c; color: #f85149; }
+  code { font-family: 'SF Mono', 'Cascadia Code', monospace; font-size: 0.85rem; background: #0d1117; border: 1px solid #30363d; padding: 2px 6px; border-radius: 4px; color: #79c0ff; }
+  pre { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 20px; overflow-x: auto; margin: 12px 0; }
+  pre code { background: none; border: none; padding: 0; color: #e6edf3; font-size: 0.85rem; line-height: 1.6; }
+  .highlight { color: #3fb950; }
+  .muted { color: #8b949e; }
+  .checklist { list-style: none; }
+  .checklist li { padding: 8px 0; border-bottom: 1px solid #21262d; color: #8b949e; font-size: 0.9rem; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: '✓ '; color: #3fb950; font-weight: 700; }
+  .checklist li.warn::before { content: '⚠ '; color: #f0b429; }
+  .faq-item { border-bottom: 1px solid #21262d; }
+  .faq-q { width: 100%; text-align: left; background: none; border: none; color: #e6edf3; padding: 18px 0; cursor: pointer; font-size: 0.95rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .faq-q:hover { color: #58a6ff; }
+  .faq-a { display: none; padding: 0 0 18px 0; color: #8b949e; line-height: 1.7; font-size: 0.9rem; }
+  .faq-a.open { display: block; }
+  .step-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+  .step-num { background: #1f6feb; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .step-content strong { display: block; color: #e6edf3; margin-bottom: 4px; }
+  .step-content span { color: #8b949e; font-size: 0.9rem; }
+  .arrow-right { color: #30363d; font-size: 1.2rem; margin: 0 8px; }
+  /* Architecture diagram */
+  .arch-wrap { overflow-x: auto; padding: 8px 0; }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Twilio &lt;Pay&gt; — Generic Pay Connector</h1>
+  <span class="badge">Higher Ed Institution × Giving Platform</span>
+</header>
+<nav>
+  <button class="active" onclick="show('overview')">Overview</button>
+  <button onclick="show('architecture')">Architecture</button>
+  <button onclick="show('flow')">Call Flow</button>
+  <button onclick="show('production')">Production Guide</button>
+  <button onclick="show('faq')">FAQ</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="overview" class="section active">
+  <h2>Reducing Your Institution's PCI Scope with Twilio &lt;Pay&gt;</h2>
+  <p class="subtitle">A proof-of-concept demonstrating how Giving Platform can accept phone donations without Your Institution's network ever touching Cardholder Data.</p>
+  <div class="grid-3">
+    <div class="card">
+      <span class="tag tag-green">Security</span>
+      <h3>Your Institution's Network is Out of Scope</h3>
+      <p>Card digits are captured inside Twilio's PCI Level 1 infrastructure. Your Institution's PBX, LAN, and call center systems only ever receive a yes/no result.</p>
+    </div>
+    <div class="card">
+      <span class="tag tag-blue">Architecture</span>
+      <h3>Generic Pay Connector</h3>
+      <p>Twilio POSTs raw card data over HTTPS to The connector's hosted proxy, which processes the charge via Stripe using Your Institution's giving credentials.</p>
+    </div>
+    <div class="card">
+      <span class="tag tag-yellow">Compliance</span>
+      <h3>SAQ A-EP Reduction</h3>
+      <p>Without this solution, the institution could face SAQ D (329 controls). With it, responsibility shifts to Giving Platform and Twilio — both already PCI Level 1 certified.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:8px;">
+    <h3>How This Demo Works</h3>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+      <code>/voice-entry</code><span class="arrow-right">→</span>
+      <span style="color:#8b949e; font-size:0.9rem;">Returns TwiML with &lt;Pay&gt; verb</span>
+      <span class="arrow-right">→</span>
+      <code>/pay-webhook</code><span class="arrow-right">→</span>
+      <span style="color:#8b949e; font-size:0.9rem;">Receives card data, returns Success</span>
+      <span class="arrow-right">→</span>
+      <code>/pay-status</code><span class="arrow-right">→</span>
+      <span style="color:#8b949e; font-size:0.9rem;">Speaks confirmation to caller</span>
+    </div>
+  </div>
+</div>
+
+<!-- CALL FLOW -->
+<div id="flow" class="section">
+  <h2>Call Flow — Step by Step</h2>
+  <p class="subtitle">What happens from the moment the donor dials to the moment they hear "Thank you."</p>
+  <div class="card">
+    <div class="step-row"><div class="step-num">1</div><div class="step-content"><strong>Donor dials Your Institution's Twilio number</strong><span>PSTN call connects to Twilio. Voice audio enters Twilio's PCI Level 1 cloud.</span></div></div>
+    <div class="step-row"><div class="step-num">2</div><div class="step-content"><strong>Call is bridged to Your Institution's agent</strong><span>Normal conversation audio flows. The agent asks if the donor would like to make a gift.</span></div></div>
+    <div class="step-row"><div class="step-num">3</div><div class="step-content"><strong>Agent triggers secure payment</strong><span>Agent initiates the <code>&lt;Pay&gt;</code> TwiML verb via the API. Twilio activates the "gatekeeper."</span></div></div>
+    <div class="step-row"><div class="step-num">4</div><div class="step-content"><strong>Twilio intercepts the audio path</strong><span>The agent's audio channel is muted from DTMF tones. The agent hears hold music — they cannot hear the card digits being entered.</span></div></div>
+    <div class="step-row"><div class="step-num">5</div><div class="step-content"><strong>TwiML prompts play to donor</strong><span>"Please enter your 16-digit card number…" — spoken by Twilio directly into the donor's earpiece.</span></div></div>
+    <div class="step-row"><div class="step-num">6</div><div class="step-content"><strong>Donor enters card data via keypad</strong><span>DTMF tones are captured entirely within Twilio's infrastructure. Redacted from all Twilio logs immediately.</span></div></div>
+    <div class="step-row"><div class="step-num">7</div><div class="step-content"><strong>Twilio POSTs card data to Giving Platform</strong><span>Via the Generic Pay Connector, Twilio sends an HTTPS POST to <code>/pay-webhook</code> with card number, CVV, expiry, and postal code.</span></div></div>
+    <div class="step-row"><div class="step-num">8</div><div class="step-content"><strong>Connector calls Stripe</strong><span>The proxy uses Your Institution's Stripe API key to charge the card. This is the only moment raw card data exists — inside The connector's cloud, in transit to Stripe over TLS.</span></div></div>
+    <div class="step-row"><div class="step-num">9</div><div class="step-content"><strong>Connector returns <code>{"Result":"Success"}</code> to Twilio</strong><span>Case-sensitive. Twilio uses this to decide what happens next.</span></div></div>
+    <div class="step-row"><div class="step-num">10</div><div class="step-content"><strong>Twilio fires the <code>action</code> callback to <code>/pay-status</code></strong><span>Sends masked card data (<code>xxxxxxxxxxxx1111</code>) and <code>Result: success</code>. No raw CHD.</span></div></div>
+    <div class="step-row"><div class="step-num">11</div><div class="step-content"><strong>Donor and agent both hear confirmation</strong><span>"Thank you for your donation to Your University." Audio bridge resumes normally.</span></div></div>
+  </div>
+  <div class="card" style="margin-top:8px; border-color:#238636;">
+    <span class="tag tag-green">Demo Talking Point</span>
+    <p style="margin-top:8px;">"Notice that at step 4, even the human agent on the phone can't hear the card being entered. Two layers of protection: Your Institution's network never sees it, and Your Institution's employees never hear it."</p>
+  </div>
+</div>
+
+<!-- PRODUCTION GUIDE -->
+<div id="production" class="section">
+  <h2>Production Deployment Guide</h2>
+  <p class="subtitle">What the Giving Platform and the institution need to do to move from this proof-of-concept to a live environment.</p>
+
+  <h3>Phase 1 — Giving Platform: Harden the Connector Endpoint</h3>
+  <div class="card">
+    <ul class="checklist">
+      <li>Replace mock <code>{"Result":"Success"}</code> with real Stripe charge using Your Institution's API key</li>
+      <li>Validate the incoming request is from Twilio (check <code>X-Twilio-Signature</code> header)</li>
+      <li>Deploy endpoint to a PCI-compliant cloud environment (AWS, GCP, or Azure with PCI DSS scope)</li>
+      <li>Enable HTTPS with a valid TLS 1.2+ certificate — no self-signed certs</li>
+      <li>Store Stripe API keys in a secrets manager (AWS Secrets Manager, GCP Secret Manager)</li>
+      <li>Log transaction IDs and results — never log raw card data</li>
+      <li>Implement idempotency using Twilio's <code>transaction_id</code> field to prevent double charges</li>
+    </ul>
+  </div>
+
+  <h3>Phase 2 — Twilio Console: Move Connector to LIVE Mode</h3>
+  <div class="card">
+    <ul class="checklist">
+      <li>Contact Twilio Support to begin LIVE mode approval process</li>
+      <li>Submit The connector's current Attestation of Compliance (AOC)</li>
+      <li>Submit production endpoint URL (must be HTTPS, publicly reachable)</li>
+      <li class="warn">Connector URL cannot be edited once in LIVE mode — test thoroughly first</li>
+      <li>Switch connector MODE from TEST → LIVE in the Console</li>
+    </ul>
+  </div>
+
+  <h3>Phase 3 — Twilio Request Validation</h3>
+  <div class="card">
+    <p>Add this to <code>/pay-webhook</code> to verify requests come from Twilio:</p>
+    <pre><code><span class="highlight">const twilio = require('twilio');</span>
+
+app.post('/pay-webhook', (req, res) => {
+  const signature = req.headers['x-twilio-signature'];
+  const url = process.env.WEBHOOK_URL; <span class="muted">// full public URL of /pay-webhook</span>
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+
+  <span class="highlight">const valid = twilio.validateRequest(authToken, signature, url, req.body);
+  if (!valid) return res.status(403).json({ error: 'Forbidden' });</span>
+
+  <span class="muted">// ... rest of handler</span>
+});</code></pre>
+  </div>
+
+  <h3>Phase 4 — Production Environment Variables</h3>
+  <div class="card">
+    <pre><code>PORT=3000
+TWILIO_AUTH_TOKEN=your_auth_token_here
+STRIPE_SECRET_KEY=sk_live_your_stripe_key_here
+WEBHOOK_URL=https://your-production-domain.com/pay-webhook</code></pre>
+  </div>
+
+  <h3>Phase 5 — Institution IT: Nothing Required</h3>
+  <div class="card" style="border-color:#238636;">
+    <ul class="checklist">
+      <li>No firewall rules to update</li>
+      <li>No servers to provision</li>
+      <li>No PCI audit scope changes to Your Institution's on-prem infrastructure</li>
+      <li>No card data storage, processing, or transmission on Your Institution's network</li>
+    </ul>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div id="faq" class="section">
+  <h2>Frequently Asked Questions</h2>
+  <p class="subtitle">Answers to questions Institution IT, compliance, and finance teams typically ask.</p>
+  <div class="card">
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">Does Twilio store our donors' card numbers? <span>+</span></button>
+      <div class="faq-a">No. Twilio captures card digits as DTMF audio and immediately tokenizes or forwards them. Per PCI DSS requirements, Twilio explicitly does not store, log, or retain full card numbers. The Twilio dashboard will show <code>xxxxxxxxxxxx1111</code> — the last four digits only.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">Can our agents hear the card number being entered? <span>+</span></button>
+      <div class="faq-a">No. When the <code>&lt;Pay&gt;</code> verb activates, Twilio mutes the DTMF audio channel from the agent's leg of the call. The agent hears hold music or silence during card entry. This protects against social engineering and insider threats simultaneously.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">What PCI compliance level does the institution need? <span>+</span></button>
+      <div class="faq-a">With this architecture, The institution's role is limited to a merchant that outsources all CHD handling. The institution would typically qualify for <strong>SAQ A</strong> (for card-not-present, fully outsourced) or at most <strong>SAQ A-EP</strong>. This is compared to SAQ D (329 controls) if the institution were to handle card data directly. Consult your QSA for a formal determination.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">What happens if The connector's server is down? <span>+</span></button>
+      <div class="faq-a">If Twilio cannot reach the <code>/pay-webhook</code> endpoint or receives an error response, it will treat the payment as failed and invoke the <code>action</code> URL (<code>/pay-status</code>) with <code>Result: failure</code>. The caller hears a failure message. No charge is made. The connector endpoint should implement retries and uptime monitoring on their connector endpoint.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">What does Your Institution's IT team need to do to support this? <span>+</span></button>
+      <div class="faq-a">Nothing on the infrastructure side. The institution provides a Twilio-enabled phone number and a Stripe API key (scoped to Giving Platform). No servers, no firewall changes, no on-prem software. The entire payment path runs between Twilio's cloud and The connector's hosted environment.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">How is this different from a standard IVR payment? <span>+</span></button>
+      <div class="faq-a">A traditional IVR routes DTMF tones through the customer's telephony system (PBX, call recording platform) before processing. That puts the customer in PCI scope. Twilio <code>&lt;Pay&gt;</code> intercepts the card capture entirely in Twilio's cloud before audio ever reaches the PBX — Your Institution's infrastructure only gets the call audio, never the card audio.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">Can we record calls that include the payment section? <span>+</span></button>
+      <div class="faq-a">Yes, but Twilio automatically pauses call recordings during <code>&lt;Pay&gt;</code> verb execution and resumes them after. Card digits are never present in recordings. This is enforced by Twilio — it cannot be accidentally overridden by configuration.</div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggle(this)">What is the "Generic" connector vs. a named connector like Stripe? <span>+</span></button>
+      <div class="faq-a">Named connectors (Stripe, Braintree, Bluesnap) have pre-built integrations where Twilio tokenizes the card and sends only a token to the processor. The Generic connector sends the raw card data to <em>your</em> endpoint so you can integrate with any processor. The connector uses this to plug in Your Institution's specific Stripe account and giving fund logic before charging.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ARCHITECTURE -->
+<div id="architecture" class="section">
+  <h2>System Architecture</h2>
+  <p class="subtitle">How card data flows — and why Your Institution's network never touches it.</p>
+  <div class="arch-wrap">
+    <svg width="1100" height="520" viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background zones -->
+      <rect x="10" y="10" width="200" height="500" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+      <rect x="230" y="10" width="200" height="500" rx="8" fill="#0c1a2e" stroke="#1f6feb" stroke-width="1.5"/>
+      <rect x="450" y="10" width="200" height="500" rx="8" fill="#0c2a1a" stroke="#238636" stroke-width="1.5"/>
+      <rect x="670" y="10" width="200" height="500" rx="8" fill="#0c2a1a" stroke="#238636" stroke-width="1.5"/>
+      <rect x="890" y="10" width="200" height="500" rx="8" fill="#1a1a0c" stroke="#9e6a03" stroke-width="1" stroke-dasharray="6,3"/>
+      <!-- Zone labels -->
+      <text x="110" y="35" text-anchor="middle" fill="#8b949e" font-size="10" font-weight="600">DONOR</text>
+      <text x="330" y="35" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="600">TWILIO CLOUD</text>
+      <text x="330" y="48" text-anchor="middle" fill="#58a6ff" font-size="9">PCI Level 1</text>
+      <text x="560" y="28" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="600">GIVECAMPUS PROXY</text>
+      <text x="560" y="41" text-anchor="middle" fill="#3fb950" font-size="9">Cloud Security Zone</text>
+      <text x="770" y="28" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="600">STRIPE</text>
+      <text x="770" y="41" text-anchor="middle" fill="#3fb950" font-size="9">Payment Gateway</text>
+      <text x="990" y="28" text-anchor="middle" fill="#f0b429" font-size="10" font-weight="600">DUKE ON-PREM</text>
+      <text x="990" y="41" text-anchor="middle" fill="#f0b429" font-size="9">Out of Scope</text>
+      <!-- Actors (boxes) -->
+      <rect x="30" y="60" width="140" height="36" rx="4" fill="#161b22" stroke="#30363d"/>
+      <text x="100" y="83" text-anchor="middle" fill="#e6edf3" font-size="12">Donor (PSTN)</text>
+      <rect x="250" y="60" width="160" height="36" rx="4" fill="#0c2d6b" stroke="#1f6feb"/>
+      <text x="330" y="83" text-anchor="middle" fill="#58a6ff" font-size="12">Twilio &lt;Pay&gt;</text>
+      <rect x="465" y="60" width="170" height="36" rx="4" fill="#0d4429" stroke="#238636"/>
+      <text x="550" y="83" text-anchor="middle" fill="#3fb950" font-size="12">/pay-webhook</text>
+      <rect x="685" y="60" width="170" height="36" rx="4" fill="#0d4429" stroke="#238636"/>
+      <text x="770" y="83" text-anchor="middle" fill="#3fb950" font-size="12">Stripe API</text>
+      <rect x="900" y="60" width="170" height="36" rx="4" fill="#2d1b00" stroke="#9e6a03"/>
+      <text x="985" y="83" text-anchor="middle" fill="#f0b429" font-size="12">Institution PBX / Agent</text>
+      <!-- Step 1: Donor calls -->
+      <line x1="100" y1="150" x2="320" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="210" y="143" text-anchor="middle" fill="#8b949e" font-size="10">① Voice call</text>
+      <!-- Step 2: Bridged to agent -->
+      <line x1="330" y1="150" x2="975" y2="150" stroke="#8b949e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr-gray)"/>
+      <text x="650" y="143" text-anchor="middle" fill="#8b949e" font-size="10">② Bridged audio — Agent answers</text>
+      <!-- Step 3: Agent triggers Pay -->
+      <line x1="975" y1="185" x2="340" y2="185" stroke="#f0b429" stroke-width="1.5" marker-end="url(#arr-yellow)"/>
+      <text x="650" y="178" text-anchor="middle" fill="#f0b429" font-size="10">③ Agent triggers &lt;Pay&gt; TwiML</text>
+      <!-- Step 4: Twilio intercepts audio -->
+      <rect x="240" y="200" width="180" height="24" rx="4" fill="#1c2d4a" stroke="#1f6feb"/>
+      <text x="330" y="216" text-anchor="middle" fill="#58a6ff" font-size="10" font-weight="600">Twilio intercepts audio path</text>
+      <!-- Step 5: Prompts to donor -->
+      <line x1="320" y1="250" x2="110" y2="250" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="210" y="243" text-anchor="middle" fill="#8b949e" font-size="10">⑤ "Please enter card number…"</text>
+      <!-- Step 5b: Agent muted -->
+      <line x1="330" y1="250" x2="975" y2="250" stroke="#8b949e" stroke-width="1" stroke-dasharray="3,4" marker-end="url(#arr-gray)"/>
+      <text x="650" y="243" text-anchor="middle" fill="#8b949e" font-size="10">⑤ Agent hears hold music (muted from DTMF)</text>
+      <!-- Step 6: Donor enters card -->
+      <line x1="110" y1="285" x2="320" y2="285" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+      <text x="210" y="278" text-anchor="middle" fill="#8b949e" font-size="10">⑥ DTMF keypad tones</text>
+      <!-- CHD captured note -->
+      <rect x="240" y="300" width="180" height="24" rx="4" fill="#2d1b00" stroke="#9e6a03"/>
+      <text x="330" y="316" text-anchor="middle" fill="#f0b429" font-size="10" font-weight="600">CHD captured — redacted from logs</text>
+      <!-- Step 7: Generic Connector POST -->
+      <line x1="340" y1="345" x2="455" y2="345" stroke="#3fb950" stroke-width="2" marker-end="url(#arr-green)"/>
+      <text x="395" y="337" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="600">⑦ HTTPS POST (card data)</text>
+      <!-- Step 8: Stripe charge -->
+      <line x1="640" y1="345" x2="680" y2="345" stroke="#3fb950" stroke-width="1.5" marker-end="url(#arr-green)"/>
+      <text x="660" y="337" text-anchor="middle" fill="#8b949e" font-size="10">⑧ Charge</text>
+      <!-- Step 9: Stripe result -->
+      <line x1="680" y1="370" x2="640" y2="370" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="660" y="363" text-anchor="middle" fill="#8b949e" font-size="10">⑨ Result</text>
+      <!-- Step 10: JSON Success back to Twilio -->
+      <line x1="455" y1="370" x2="340" y2="370" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="395" y="363" text-anchor="middle" fill="#3fb950" font-size="10">⑩ {"Result":"Success"}</text>
+      <!-- Step 11: pay-status callback -->
+      <line x1="340" y1="410" x2="455" y2="410" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="395" y="402" text-anchor="middle" fill="#8b949e" font-size="10">⑪ /pay-status callback</text>
+      <!-- Step 12: TwiML thank you -->
+      <line x1="455" y1="430" x2="340" y2="430" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+      <text x="395" y="423" text-anchor="middle" fill="#8b949e" font-size="10">⑫ TwiML "Thank you…"</text>
+      <!-- Step 13: Audio to donor + agent -->
+      <line x1="330" y1="465" x2="110" y2="465" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <line x1="330" y1="465" x2="975" y2="465" stroke="#8b949e" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr-gray)"/>
+      <text x="210" y="458" text-anchor="middle" fill="#8b949e" font-size="10">⑬ "Thank you for your donation"</text>
+      <!-- Out of scope label -->
+      <rect x="900" y="440" width="170" height="24" rx="4" fill="#2d1b00" stroke="#9e6a03"/>
+      <text x="985" y="456" text-anchor="middle" fill="#f0b429" font-size="10" font-weight="600">No CHD ever hit Your Institution's LAN</text>
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#58a6ff"/>
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#3fb950"/>
+        </marker>
+        <marker id="arr-gray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#8b949e"/>
+        </marker>
+        <marker id="arr-yellow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#f0b429"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+  <div class="grid-2" style="margin-top:16px;">
+    <div class="card">
+      <span class="tag tag-blue">Key Insight</span>
+      <h3>What Your Institution's Network Sees</h3>
+      <p>Only bridged audio and a masked result: <code>PaymentCardNumber: xxxxxxxxxxxx1111</code> and <code>Result: success</code>. No raw card data ever traverses Your Institution's infrastructure.</p>
+    </div>
+    <div class="card">
+      <span class="tag tag-green">PCI Responsibility</span>
+      <h3>Who Owns Compliance</h3>
+      <p>Twilio is PCI DSS Level 1 certified for CHD capture. Giving Platform is responsible for their proxy endpoint. The institution inherits neither obligation for this flow.</p>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const idx = ['overview','flow','architecture','production','faq'].indexOf(id);
+    document.querySelectorAll('nav button')[['overview','architecture','flow','production','faq'].indexOf(id)].classList.add('active');
+  }
+  function toggle(btn) {
+    const ans = btn.nextElementSibling;
+    const isOpen = ans.classList.contains('open');
+    document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-q span').forEach(s => s.textContent = '+');
+    if (!isOpen) { ans.classList.add('open'); btn.querySelector('span').textContent = '−'; }
+  }
+</script>
+</body>
+</html>
